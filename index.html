@@ -145,7 +145,7 @@ quiz(){
   </div>
   <div class="card"><h2>Асуулт нэмэх</h2>
     <label>Асуулт<textarea id="nq-t" rows="2"></textarea></label>
-    ${[0,1,2,3].map(j=>`<label class="row"><input type="radio" name="nq-c" id="nq-c${j}" value="${j}" ${j===0?'checked':''} style="width:20px;min-height:20px;accent-color:var(--red)"><input id="nq-o${j}" placeholder="Хариулт ${j+1}"></label>`).join('')}
+    ${[0,1,2,3].map(j=>`<label class="row" style="flex-wrap:nowrap"><input type="radio" name="nq-c" id="nq-c${j}" value="${j}" ${j===0?'checked':''} style="width:20px;min-height:20px;accent-color:var(--red)"><input id="nq-o${j}" placeholder="Хариулт ${j+1}" style="flex:1;width:auto"></label>`).join('')}
     <p class="note">Зөв хариултын өмнөх дугуйг сонгоно.</p>
     <div class="row"><button class="main" data-act="addq">Асуулт нэмэх</button></div><div class="msg" id="nq-m"></div>
     <h3>Үр дүн</h3>
