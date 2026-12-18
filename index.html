@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Танхим — демо</title>
-<meta name="claude:search" content="Их сургуулийн багш, оюутанд зориулсан сургалтын системийн ажилладаг демо. Багш тест үүсгэж, даалгавар дүгнэж, QR кодоор ирц авч, нийт дүнг хэсэг тус бүрийн эзлэх хувиар гаргана. Оюутан тест өгч, даалгавар илгээж, кодоор ирцээ бүртгүүлж, өөрийн дүнгээ харна. Google Classroom, Moodle маягийн LMS.">
+<meta name="claude:search" content="Их сургуулийн багш, оюутанд зориулсан сургалтын системийн ажилладаг демо. Багш зарлал илгээж уншсан эсэхийг харж, тест үүсгэж, даалгавар дүгнэж, QR кодоор ирц авч, нийт дүнг хэсэг тус бүрийн эзлэх хувиар гаргана. Оюутан тест өгч, даалгавар илгээж, кодоор ирцээ бүртгүүлж, өөрийн дүнгээ харна. Google Classroom, Moodle маягийн LMS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -79,6 +79,8 @@ td.n,th.n{text-align:right}
 .bar{height:6px;background:var(--line)}.bar i{display:block;height:100%;background:var(--red)}
 .w input{width:72px;text-align:right}
 .msg{min-height:24px;margin-top:8px}
+.badge{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:800;padding:1px 7px;margin-left:4px}
+.one{border-left:4px solid var(--red);padding:8px 12px;background:var(--soft);margin:0 0 24px}
 @media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}}
 </style>
 <main id="app"></main>
@@ -86,7 +88,7 @@ td.n,th.n{text-align:right}
 <script>
 {
 const S0 = {
-  role:'t', tab:'quiz', me:0, session:7, code:'', codeAt:0,
+  role:'t', tab:'news', me:0, session:7, code:'', codeAt:0,
   w:{att:10,quiz:30,hw:30,exam:30},
   students:[
     {name:'Болд Б.',att:6,quiz:83,hw:88,exam:79,hwText:'Иргэний эрх зүйн субъектын тухай эссе',late:false,taken:true},
@@ -102,6 +104,10 @@ const S0 = {
     {t:'Хууль батлах эрх аль байгууллагад байдаг вэ?',o:['Засгийн газар','Улсын Их Хурал','Улсын дээд шүүх','Ерөнхийлөгч'],c:1},
     {t:'Гэм буруугүйд тооцох зарчим голчлон аль салбарт хамаарах вэ?',o:['Иргэний эрх зүй','Захиргааны эрх зүй','Эрүүгийн процесс','Татварын эрх зүй'],c:2}
   ],
+  posts:[
+    {t:'Маргаашийн лекц 302 тоот танхимд болно. Үндсэн хуулиа авчраарай.',d:'2026-12-16 18:20',read:[0,1,2,4]},
+    {t:'Бие даалт 1-ийн эцсийн хугацаа 3-р сарын 14. Хоцорсон ажилд 10% хасна.',d:'2026-12-12 09:05',read:[0,1,2,3,4,5]}
+  ],
   hw:{title:'Бие даалт 1: Эрх зүйн нэг ойлголтыг тайлбарласан эссе',due:'2027-03-14'}
 };
 let S;
@@ -110,8 +116,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SESS=12;
 
-const TABS={t:[['quiz','Тест'],['hw','Даалгавар'],['att','Ирц'],['book','Нийт дүн']],
-            s:[['quiz','Тест өгөх'],['hw','Даалгавар илгээх'],['att','Ирц бүртгүүлэх'],['book','Миний дүн']]};
+const TABS={t:[['news','Зарлал'],['quiz','Тест'],['hw','Даалгавар'],['att','Ирц'],['book','Нийт дүн']],
+            s:[['news','Зарлал'],['quiz','Тест өгөх'],['hw','Даалгавар илгээх'],['att','Ирц бүртгүүлэх'],['book','Миний дүн']]};
 
 function total(st){
   const w=S.w, part={att:st.att/SESS*100,quiz:st.quiz??0,hw:st.hw??0,exam:st.exam??0};
@@ -127,13 +133,30 @@ function render(){
   $('r-t').setAttribute('aria-pressed',S.role==='t');
   $('r-s').setAttribute('aria-pressed',S.role==='s');
   $('cnt').textContent=S.students.length+' оюутан · '+S.session+'/'+SESS+' дахь хичээл';
-  $('tabs').innerHTML=TABS[S.role].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('');
-  $('app').innerHTML=(S.role==='t'?T:St)[S.tab]();
+  const body=(S.role==='t'?T:St)[S.tab]();
+  $('tabs').innerHTML=TABS[S.role].map(([k,l])=>{const n=k==='news'&&S.role==='s'?S.posts.filter(p=>!p.read.includes(S.me)).length:0;return `<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}${n?` <span class="badge">${n}</span>`:''}</button>`}).join('');
+  $('app').innerHTML=body;
   save();
 }
 
 /* ---------- Багшийн хэсэг ---------- */
 const T={
+news(){
+  const N=S.students.length;
+  return `<p class="one">Нэг дор: <b>зарлал</b> энд, <b>тест, даалгавар, ирц</b> дараагийн табуудад, <b>нийт дүн</b> нь сургуулийн систем рүү нэг товчоор. Messenger групп, Classroom, Excel тусад нь хэрэггүй.</p>
+  <div class="grid">
+  <div class="card"><h2>Шинэ зарлал</h2>
+    <label>Оюутнууддаа хэлэх зүйл<textarea id="np-t" rows="4" placeholder="Жишээ нь: Маргааш хичээл 10 минут хоцорч эхэлнэ."></textarea></label>
+    <div class="row"><button class="main" data-act="post">Бүх оюутанд илгээх</button></div><div class="msg" id="np-m"></div>
+    <p class="note">Оюутны утсанд мэдэгдэл очно. Хэн уншсаныг та баруун талд харна.</p>
+  </div>
+  <div class="card"><h2>Илгээсэн зарлал</h2>
+  ${S.posts.map(p=>{const un=S.students.filter((s,i)=>!p.read.includes(i));return `<div class="q"><p style="font-weight:400">${esc(p.t)}</p>
+    <div class="note">${p.d}</div><div class="row" style="justify-content:space-between"><b class="${un.length?'':'ok'}">Уншсан ${p.read.length}/${N}</b>
+    ${un.length?`<span class="note">Уншаагүй: ${un.map(s=>esc(s.name)).join(', ')}</span>`:''}</div>
+    <div class="bar"><i style="width:${p.read.length/N*100}%"></i></div></div>`}).join('')}
+  </div></div>`;
+},
 quiz(){
   const done=S.students.filter(s=>s.quiz!=null);
   const avg=done.length?Math.round(done.reduce((a,s)=>a+s.quiz,0)/done.length):0;
@@ -192,6 +215,12 @@ book(){
 /* ---------- Оюутны хэсэг ---------- */
 const pick=()=>`<label class="row" style="max-width:360px">Би бол <select id="me">${S.students.map((s,i)=>`<option value="${i}" ${i===S.me?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`;
 const St={
+news(){
+  const html=`<div class="card">${pick()}<h2>Багшийн зарлал</h2>
+  ${S.posts.map(p=>`<div class="q">${p.read.includes(S.me)?'':'<span class="badge">Шинэ</span> '}<p style="display:inline;font-weight:400">${esc(p.t)}</p><div class="note">${p.d}</div></div>`).join('')}</div>`;
+  S.posts.forEach(p=>{if(!p.read.includes(S.me))p.read.push(S.me)});
+  return html;
+},
 quiz(){
   const me=S.students[S.me];
   if(me.taken&&me.quiz!=null) return `<div class="card">${pick()}<h2>Тест 1: Эрх зүйн ойлголт</h2><p>Та тестээ өгсөн. Оноо: <span class="big" style="font-size:56px">${me.quiz}%</span></p></div>`;
@@ -252,6 +281,12 @@ document.addEventListener('click',e=>{
     if(!t||o.some(x=>!x)){$('nq-m').innerHTML='<span class="bad">Асуулт болон 4 хариултыг бөглөнө үү.</span>';return}
     S.quiz.push({t,o,c});render();
   }
+  if(a==='post'){
+    const t=$('np-t').value.trim();
+    if(!t){$('np-m').innerHTML='<span class="bad">Зарлалын текстээ бичнэ үү.</span>';return}
+    const d=new Date(),z=n=>String(n).padStart(2,'0');
+    S.posts.unshift({t,d:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`,read:[]});render();
+  }
   if(a==='code'){S.code=String(1000+Math.floor(Math.random()*9000));S.codeAt=Date.now();render()}
   if(a==='sendatt'){
     const v=$('att-c').value.trim(), live=S.code&&Date.now()-S.codeAt<60000;
@@ -283,7 +318,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.w){S.w[t.dataset.w]=n??0;render()}
 });
 
-function start(d){ S=d&&d.students?d:clone(S0); render(); timer=setInterval(tick,1000); }
+function start(d){ S=d&&d.students?d:clone(S0); if(!S.posts)S.posts=clone(S0.posts); render(); timer=setInterval(tick,1000); }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
