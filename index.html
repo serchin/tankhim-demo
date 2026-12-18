@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Танхим — демо</title>
-<meta name="claude:search" content="Их сургуулийн багш, оюутанд зориулсан сургалтын системийн ажилладаг демо. Багш тест үүсгэж, даалгавар дүгнэж, QR кодоор ирц авч, нийт дүнг жинтэйгээр гаргана. Оюутан тест өгч, даалгавар илгээж, кодоор ирцээ бүртгүүлж, өөрийн дүнгээ харна. Google Classroom, Moodle маягийн LMS.">
+<meta name="claude:search" content="Их сургуулийн багш, оюутанд зориулсан сургалтын системийн ажилладаг демо. Багш тест үүсгэж, даалгавар дүгнэж, QR кодоор ирц авч, нийт дүнг хэсэг тус бүрийн эзлэх хувиар гаргана. Оюутан тест өгч, даалгавар илгээж, кодоор ирцээ бүртгүүлж, өөрийн дүнгээ харна. Google Classroom, Moodle маягийн LMS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -178,8 +178,8 @@ att(){
 book(){
   const w=S.w, sum=w.att+w.quiz+w.hw+w.exam;
   return `<div class="card"><h2>Нийт дүн</h2>
-  <div class="row">${[['att','Ирц'],['quiz','Тест'],['hw','Даалгавар'],['exam','Шалгалт']].map(([k,l])=>`<label class="row w">${l} <input type="number" min="0" max="100" data-w="${k}" value="${w[k]}" aria-label="${l} жин"> %</label>`).join('')}</div>
-  <p class="note">Жингийн нийлбэр: <b class="${sum===100?'ok':'bad'}">${sum}%</b>${sum===100?'':' — 100 болгоно уу'}. Шалгалтын оноог энд шууд засна.</p>
+  <p style="margin:0">Нийт дүнд эзлэх хувь:</p><div class="row">${[['att','Ирц'],['quiz','Тест'],['hw','Даалгавар'],['exam','Шалгалт']].map(([k,l])=>`<label class="row w">${l} <input type="number" min="0" max="100" data-w="${k}" value="${w[k]}" aria-label="${l} эзлэх хувь"> %</label>`).join('')}</div>
+  <p class="note">Хувийн нийлбэр: <b class="${sum===100?'ok':'bad'}">${sum}%</b>${sum===100?'':' — 100 болгоно уу'}. Шалгалтын оноог энд шууд засна.</p>
   <div class="scroll"><table><thead><tr><th>Оюутан</th><th class="n">Ирц</th><th class="n">Тест</th><th class="n">Даалгавар</th><th class="n">Шалгалт</th><th class="n">Нийт</th><th class="n">Үнэлгээ</th></tr></thead><tbody>
   ${S.students.map((s,i)=>{const t=total(s),g=letter(t);return `<tr><td>${esc(s.name)}</td><td class="n">${s.att}/${SESS}</td><td class="n">${val(s.quiz)}</td><td class="n">${val(s.hw)}</td>
    <td class="n w"><input type="number" min="0" max="100" data-ex="${i}" value="${s.exam??''}" aria-label="${esc(s.name)} шалгалт"></td><td class="n"><b>${t}</b></td><td class="n"><span class="grade ${g}">${g}</span></td></tr>`}).join('')}
@@ -219,7 +219,7 @@ book(){
   const rows=[['Ирц',me.att/SESS*100,S.w.att],['Тест',me.quiz,S.w.quiz],['Даалгавар',me.hw,S.w.hw],['Шалгалт',me.exam,S.w.exam]];
   return `<div class="card">${pick()}<h2>Миний дүн</h2>
   <div class="row" style="gap:24px;align-items:end"><span class="big">${t}</span><span class="grade ${g}" style="font-size:32px;padding:4px 14px">${g}</span></div>
-  <table style="margin-top:16px"><thead><tr><th>Хэсэг</th><th class="n">Жин</th><th class="n">Оноо</th><th style="width:40%"></th></tr></thead><tbody>
+  <table style="margin-top:16px"><thead><tr><th>Хэсэг</th><th class="n">Эзлэх хувь</th><th class="n">Оноо</th><th style="width:40%"></th></tr></thead><tbody>
   ${rows.map(([l,v,w])=>`<tr><td>${l}</td><td class="n">${w}%</td><td class="n">${v==null?'<span class="bad">—</span>':Math.round(v)}</td><td><div class="bar"><i style="width:${v??0}%"></i></div></td></tr>`).join('')}
   </tbody></table></div>`;
 }
