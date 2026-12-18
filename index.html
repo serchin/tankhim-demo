@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Танхим — демо</title>
-<meta name="claude:search" content="Их сургуулийн багш, оюутанд зориулсан сургалтын системийн ажилладаг демо. Багш зарлал илгээж уншсан эсэхийг харж, тест үүсгэж, даалгавар дүгнэж, QR кодоор ирц авч, нийт дүнг хэсэг тус бүрийн эзлэх хувиар гаргана. Оюутан тест өгч, даалгавар илгээж, кодоор ирцээ бүртгүүлж, өөрийн дүнгээ харна. Google Classroom, Moodle маягийн LMS.">
+<meta name="claude:search" content="Их сургуулийн багш, оюутанд зориулсан сургалтын системийн ажилладаг демо. Багш зарлал илгээж, лекцийн материал ба онлайн хичээлийн холбоос хуваалцаж, хичээлийн үеэр шууд санал асуулга явуулж, AI-аар асуулт гаргаж, хуулбар шалгаж, тест үүсгэж, даалгавар дүгнэж, QR кодоор ирц авч, нийт дүнг хэсэг тус бүрийн эзлэх хувиар гаргана. Оюутан тест өгч, даалгавар илгээж, кодоор ирцээ бүртгүүлж, өөрийн дүнгээ харна. Google Classroom, Moodle маягийн LMS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -91,12 +91,12 @@ const S0 = {
   role:'t', tab:'news', me:0, session:7, code:'', codeAt:0,
   w:{att:10,quiz:30,hw:30,exam:30},
   students:[
-    {name:'Болд Б.',att:6,quiz:83,hw:88,exam:79,hwText:'Иргэний эрх зүйн субъектын тухай эссе',late:false,taken:true},
-    {name:'Сарнай Г.',att:7,quiz:100,hw:95,exam:91,hwText:'Хуулийн эх сурвалжийн ангилал',late:false,taken:true},
+    {name:'Болд Б.',hwBody:'Иргэний эрх зүйн субъект гэдэг нь эрх эдэлж үүрэг хүлээх чадвартай этгээд юм. Үүнд хувь хүн болон хуулийн этгээд хамаарна. Хувь хүний эрх зүйн чадвар төрснөөр үүсч нас барснаар дуусгавар болно.',att:6,quiz:83,hw:88,exam:79,hwText:'Иргэний эрх зүйн субъектын тухай эссе',late:false,taken:true},
+    {name:'Сарнай Г.',hwBody:'Хуулийн эх сурвалж нь хэм хэмжээ ямар хэлбэрээр илэрхийлэгдэж байгааг харуулна. Монголд Үндсэн хууль хамгийн дээд хүчинтэй бөгөөд түүний дараа хууль, олон улсын гэрээ, захиргааны акт ордог.',att:7,quiz:100,hw:95,exam:91,hwText:'Хуулийн эх сурвалжийн ангилал',late:false,taken:true},
     {name:'Тэмүүлэн Д.',att:4,quiz:67,hw:null,exam:58,hwText:'',late:false,taken:true},
-    {name:'Номин Э.',att:6,quiz:null,hw:72,exam:70,hwText:'Үндсэн хуулийн хяналтын тухай',late:true,taken:false},
-    {name:'Анужин О.',att:7,quiz:83,hw:81,exam:85,hwText:'Эрх зүйн хариуцлагын төрлүүд',late:false,taken:true},
-    {name:'Ганбат С.',att:5,quiz:33,hw:60,exam:null,hwText:'Гэрээний эрх зүй',late:false,taken:true}
+    {name:'Номин Э.',hwBody:'Үндсэн хуулийн хяналтыг Үндсэн хуулийн цэц хэрэгжүүлдэг. Цэц хууль болон бусад шийдвэр Үндсэн хуульд нийцэж байгаа эсэх талаар дүгнэлт гаргана.',att:6,quiz:null,hw:72,exam:70,hwText:'Үндсэн хуулийн хяналтын тухай',late:true,taken:false},
+    {name:'Анужин О.',hwBody:'Иргэний эрх зүйн субъект гэдэг нь эрх эдэлж үүрэг хүлээх чадвартай этгээд юм. Үүнд хувь хүн болон хуулийн этгээд хамаарна. Эрх зүйн хариуцлага нь энэ этгээдүүдэд хууль зөрчсөн үед ногдоно.',att:7,quiz:83,hw:81,exam:85,hwText:'Эрх зүйн хариуцлагын төрлүүд',late:false,taken:true},
+    {name:'Ганбат С.',hwBody:'Гэрээ гэдэг нь талуудын эрх, үүргийг бий болгох, өөрчлөх, дуусгавар болгох тухай тохиролцоо юм. Гэрээ байгуулахад талуудын хүсэл зориг чөлөөтэй илэрхийлэгдсэн байх ёстой.',att:5,quiz:33,hw:60,exam:null,hwText:'Гэрээний эрх зүй',late:false,taken:true}
   ],
   today:[],
   quiz:[
@@ -108,6 +108,13 @@ const S0 = {
     {t:'Маргаашийн лекц 302 тоот танхимд болно. Үндсэн хуулиа авчраарай.',d:'2026-12-16 18:20',read:[0,1,2,4]},
     {t:'Бие даалт 1-ийн эцсийн хугацаа 3-р сарын 14. Хоцорсон ажилд 10% хасна.',d:'2026-12-12 09:05',read:[0,1,2,3,4,5]}
   ],
+  materials:[
+    {t:'Лекц 1: Эрх зүйн үндсэн ойлголт',f:'lekts-1.pdf',d:'2026-12-01'},
+    {t:'Лекц 2: Хуулийн эх сурвалж',f:'lekts-2.pptx',d:'2026-12-08'}
+  ],
+  meet:{url:'https://meet.google.com/abc-defg-hij',when:'Лхагва бүр 14:00–15:30'},
+  poll:{q:'Өнөөдрийн сэдвийг хэр ойлгосон бэ?',o:['Бүрэн ойлгосон','Ихэнхийг нь','Хагасыг нь','Ойлгоогүй'],v:[2,2,1,0],voted:[0,1,4,5,3],open:true},
+  sims:null, ai:null,
   hw:{title:'Бие даалт 1: Эрх зүйн нэг ойлголтыг тайлбарласан эссе',due:'2027-03-14'}
 };
 let S;
@@ -116,8 +123,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SESS=12;
 
-const TABS={t:[['news','Зарлал'],['quiz','Тест'],['hw','Даалгавар'],['att','Ирц'],['book','Нийт дүн']],
-            s:[['news','Зарлал'],['quiz','Тест өгөх'],['hw','Даалгавар илгээх'],['att','Ирц бүртгүүлэх'],['book','Миний дүн']]};
+const TABS={t:[['news','Зарлал'],['class','Хичээл'],['live','Шууд асуулт'],['quiz','Тест'],['hw','Даалгавар'],['att','Ирц'],['book','Нийт дүн']],
+            s:[['news','Зарлал'],['class','Хичээл'],['live','Шууд асуулт'],['quiz','Тест өгөх'],['hw','Даалгавар илгээх'],['att','Ирц бүртгүүлэх'],['book','Миний дүн']]};
 
 function total(st){
   const w=S.w, part={att:st.att/SESS*100,quiz:st.quiz??0,hw:st.hw??0,exam:st.exam??0};
@@ -139,11 +146,52 @@ function render(){
   save();
 }
 
+const BANK=[
+  [{t:'Эрх зүйн хэм хэмжээний бүтцэд аль нь хамаарахгүй вэ?',o:['Таамаглал','Диспозиц','Санкц','Тогтоол'],c:3},
+   {t:'Иргэний эрх зүйн чадвар хэзээ үүсдэг вэ?',o:['Төрснөөр','18 нас хүрснээр','Гэрлэснээр','Ажилд орсноор'],c:0}],
+  [{t:'Монгол Улсын эрх зүйн тогтолцоонд хамгийн дээд хүчинтэй эх сурвалж аль нь вэ?',o:['Үндсэн хууль','Засгийн газрын тогтоол','Шүүхийн шийдвэр','Заншил'],c:0},
+   {t:'Монгол Улсын олон улсын гэрээ хэзээ дотоодын хууль тогтоомжийн адил үйлчилж эхлэх вэ?',o:['Гарын үсэг зурмагц','Соёрхон батлах хууль нь хүчин төгөлдөр болмогц','Хэвлэлд зарлагдмагц','Хэзээ ч үгүй'],c:1}]
+];
+const words=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
+const shingles=t=>{const w=words(t),o=new Set();for(let i=0;i+2<w.length;i++)o.add(w.slice(i,i+3).join(' '));return o};
+function sim(a,b){const A=shingles(a),B=shingles(b);if(!A.size||!B.size)return 0;let n=0;A.forEach(x=>{if(B.has(x))n++});return Math.round(n/Math.min(A.size,B.size)*100)}
+const pollView=p=>{const tot=p.v.reduce((a,b)=>a+b,0)||1;return p.o.map((o,i)=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between;margin:0"><span>${esc(o)}</span><b>${p.v[i]} · ${Math.round(p.v[i]/tot*100)}%</b></div><div class="bar" style="height:14px"><i style="width:${p.v[i]/tot*100}%"></i></div></div>`).join('')};
+
 /* ---------- Багшийн хэсэг ---------- */
 const T={
+class(){
+  return `<div class="grid">
+  <div class="card"><h2>Лекцийн материал</h2>
+    ${S.materials.map(m=>`<div class="q"><p>${esc(m.t)}</p><div class="note">${esc(m.f)} · ${m.d}</div></div>`).join('')}
+    <h3>Материал нэмэх</h3>
+    <label>Гарчиг<input id="mt-t" placeholder="Жишээ нь: Лекц 3: Эрх зүйн харилцаа"></label>
+    <label style="display:block;margin-top:8px">Файл (PDF, PPT, Word)<input type="file" id="mt-f"></label>
+    <div class="row"><button class="main" data-act="addmat">Нэмэх</button></div><div class="msg" id="mt-m"></div>
+  </div>
+  <div class="card"><h2>Онлайн хичээл</h2>
+    <p>Zoom, Google Meet, Teams-ийн холбоосоо нэг удаа тавихад оюутнууд эндээс нэг товчоор нэгдэнэ.</p>
+    <label>Хичээлийн холбоос<input id="mg-u" value="${esc(S.meet.url)}"></label>
+    <label style="display:block;margin-top:8px">Хуваарь<input id="mg-w" value="${esc(S.meet.when)}"></label>
+    <div class="row"><button class="main" data-act="savemeet">Хадгалах</button></div><div class="msg" id="mg-m"></div>
+  </div></div>`;
+},
+live(){
+  const p=S.poll, N=S.students.length;
+  return `<div class="grid">
+  <div class="card"><h2>${p?esc(p.q):'Идэвхтэй асуулт алга'}</h2>
+    ${p?`<p class="note">${p.open?'<span class="ok">Нээлттэй</span>':'Хаагдсан'} · хариулсан <b>${p.voted.length}/${N}</b></p>${pollView(p)}
+    <div class="row">${p.open?'<button data-act="closepoll">Санал авалт хаах</button>':''}</div>`:''}
+    <p class="note">Хичээлийн үеэр дэлгэцэн дээр гаргаж үр дүнг ангиараа шууд харна.</p>
+  </div>
+  <div class="card"><h2>Шинэ асуулт</h2>
+    <label>Асуулт<input id="pl-q" placeholder="Жишээ нь: Аль сэдвийг дахин тайлбарлах вэ?"></label>
+    ${[0,1,2,3].map(j=>`<input id="pl-o${j}" placeholder="Сонголт ${j+1}${j>1?' (заавал биш)':''}" style="margin-top:8px">`).join('')}
+    <div class="row"><button class="main" data-act="newpoll">Асуултыг эхлүүлэх</button></div><div class="msg" id="pl-m"></div>
+  </div></div>`;
+},
 news(){
   const N=S.students.length;
-  return `<p class="one">Нэг дор: <b>зарлал</b> энд, <b>тест, даалгавар, ирц</b> дараагийн табуудад, <b>нийт дүн</b> нь сургуулийн систем рүү нэг товчоор. Messenger групп, Classroom, Excel тусад нь хэрэггүй.</p>
+  return `<p class="one">Нэг дор: <b>зарлал</b>, <b>лекцийн материал ба онлайн хичээл</b>, <b>шууд асуулт</b>, <b>тест (AI-аар)</b>, <b>даалгавар ба хуулбар шалгах</b>, <b>ирц</b>, <b>нийт дүн</b> нь сургуулийн систем рүү нэг товчоор. Messenger, Classroom, Kahoot, Excel тусад нь хэрэггүй.</p>
   <div class="grid">
   <div class="card"><h2>Шинэ зарлал</h2>
     <label>Оюутнууддаа хэлэх зүйл<textarea id="np-t" rows="4" placeholder="Жишээ нь: Маргааш хичээл 10 минут хоцорч эхэлнэ."></textarea></label>
@@ -171,6 +219,12 @@ quiz(){
     ${[0,1,2,3].map(j=>`<label class="row" style="flex-wrap:nowrap"><input type="radio" name="nq-c" id="nq-c${j}" value="${j}" ${j===0?'checked':''} style="width:20px;min-height:20px;accent-color:var(--red)"><input id="nq-o${j}" placeholder="Хариулт ${j+1}" style="flex:1;width:auto"></label>`).join('')}
     <p class="note">Зөв хариултын өмнөх дугуйг сонгоно.</p>
     <div class="row"><button class="main" data-act="addq">Асуулт нэмэх</button></div><div class="msg" id="nq-m"></div>
+    <h3>AI-аар асуулт үүсгэх</h3>
+    <p class="note">Лекцийн материалаа сонгоход AI асуулт санал болгоно. Та шалгаад нэмнэ.</p>
+    <div class="row"><select id="ai-m" style="flex:1">${S.materials.map((m,i)=>`<option value="${i}" ${i===(S.aiM||0)?'selected':''}>${esc(m.t)}</option>`).join('')}</select><button data-act="aigen">Үүсгэх</button></div>
+    ${S.ai?`${S.ai.map((q,i)=>`<div class="q"><p>${esc(q.t)}</p>${q.o.map((o,j)=>`<div class="${j===q.c?'ok':''}">${j===q.c?'✓ ':'· '}${esc(o)}</div>`).join('')}</div>`).join('')}
+      <div class="row"><button class="main" data-act="aiadd">Тестэд нэмэх</button><button data-act="aidrop">Болих</button></div>`:''}
+    <p class="note">Демо: бэлэн жишээ асуулт гарна. Жинхэнэ хувилбарт AI лекцийн файлыг уншиж асуулт гаргана.</p>
     <h3>Үр дүн</h3>
     <p><b>${done.length}/${S.students.length}</b> оюутан өгсөн · дундаж <b>${avg}%</b></p>
     <table><tbody>${S.students.map(s=>`<tr><td>${esc(s.name)}</td><td class="n">${s.quiz==null?'<span class="bad">өгөөгүй</span>':s.quiz+'%'}</td></tr>`).join('')}</tbody></table>
@@ -182,7 +236,13 @@ hw(){
   ${S.students.map((s,i)=>`<tr><td>${esc(s.name)}</td><td>${s.hwText?esc(s.hwText)+'.docx':'<span class="note">—</span>'}</td>
   <td>${!s.hwText?'<span class="bad">Илгээгээгүй</span>':s.late?'<span class="bad">Хоцорсон</span>':'<span class="ok">Хугацаандаа</span>'}</td>
   <td class="n w"><input type="number" min="0" max="100" inputmode="numeric" data-hw="${i}" value="${s.hw??''}" aria-label="${esc(s.name)} оноо"></td></tr>`).join('')}
-  </tbody></table></div></div>`;
+  </tbody></table></div></div>
+  <div class="card" style="margin-top:24px"><h2>Хуулбар шалгах</h2>
+  <p>Илгээсэн ажлуудыг хооронд нь харьцуулж, ижил өгүүлбэр давхцсан хосыг олно.</p>
+  <div class="row"><button class="main" data-act="simchk">Шалгах</button></div>
+  ${S.sims?(S.sims.length?`<table><thead><tr><th>Оюутан</th><th>Оюутан</th><th class="n">Давхцал</th></tr></thead><tbody>${S.sims.map(r=>`<tr><td>${esc(r.a)}</td><td>${esc(r.b)}</td><td class="n"><b class="${r.p>=40?'bad':''}">${r.p}%</b></td></tr>`).join('')}</tbody></table>
+    <p class="note">40%-аас дээш давхцалыг улаанаар тэмдэглэв. Интернэтийн эх сурвалжтай харьцуулах нь дараагийн шатанд.</p>`:'<p class="ok">Давхцал илрээгүй.</p>'):''}
+  </div>`;
 },
 att(){
   const live=S.code && Date.now()-S.codeAt<60000;
@@ -215,6 +275,22 @@ book(){
 /* ---------- Оюутны хэсэг ---------- */
 const pick=()=>`<label class="row" style="max-width:360px">Би бол <select id="me">${S.students.map((s,i)=>`<option value="${i}" ${i===S.me?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`;
 const St={
+class(){
+  return `<div class="card">${pick()}<h2>Онлайн хичээл</h2>
+  <p>${esc(S.meet.when)}</p>
+  <div class="row"><a href="${esc(S.meet.url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--red);color:#fff;font-weight:700;text-decoration:none">Хичээлд нэгдэх</a></div>
+  <h2 style="margin-top:24px">Лекцийн материал</h2>
+  ${S.materials.map(m=>`<div class="q"><p>${esc(m.t)}</p><div class="note">${esc(m.f)} · ${m.d}</div></div>`).join('')}
+  <p class="note">Демо: файлууд жишээ тул татагдахгүй.</p></div>`;
+},
+live(){
+  const p=S.poll;
+  if(!p) return `<div class="card">${pick()}<h2>Идэвхтэй асуулт алга</h2><p>Багш асуулт эхлүүлэхэд энд гарна.</p></div>`;
+  const done=p.voted.includes(S.me)||!p.open;
+  return `<div class="card">${pick()}<h2>${esc(p.q)}</h2>
+  ${done?`<p class="note">${p.voted.includes(S.me)?'Таны хариулт бүртгэгдсэн.':'Санал авалт хаагдсан.'}</p>${pollView(p)}`
+   :p.o.map((o,i)=>`<div class="row"><button style="flex:1;text-align:left" data-act="vote" data-i="${i}">${esc(o)}</button></div>`).join('')}</div>`;
+},
 news(){
   const html=`<div class="card">${pick()}<h2>Багшийн зарлал</h2>
   ${S.posts.map(p=>`<div class="q">${p.read.includes(S.me)?'':'<span class="badge">Шинэ</span> '}<p style="display:inline;font-weight:400">${esc(p.t)}</p><div class="note">${p.d}</div></div>`).join('')}</div>`;
@@ -233,6 +309,7 @@ hw(){
   return `<div class="card">${pick()}<h2>${esc(S.hw.title)}</h2><p>Эцсийн хугацаа: ${S.hw.due}</p>
   ${me.hwText?`<p class="ok">Илгээсэн: ${esc(me.hwText)}.docx</p>${me.hw!=null?`<p>Багшийн өгсөн оноо: <b>${me.hw}</b></p>`:'<p class="note">Багш хараахан дүгнээгүй.</p>'}`:''}
   <label>Ажлын нэр<input id="hw-t" placeholder="Жишээ нь: Хуулийн эх сурвалжийн тухай"></label>
+  <label style="display:block;margin-top:8px">Ажлын агуулга<textarea id="hw-b" rows="4" placeholder="Эсвэл доор файл хавсаргана"></textarea></label>
   <label style="display:block;margin-top:8px">Файл<input type="file" id="hw-f"></label>
   <div class="row"><button class="main" data-act="sendhw">${me.hwText?'Дахин илгээх':'Илгээх'}</button></div><div class="msg" id="hw-m"></div></div>`;
 },
@@ -281,6 +358,32 @@ document.addEventListener('click',e=>{
     if(!t||o.some(x=>!x)){$('nq-m').innerHTML='<span class="bad">Асуулт болон 4 хариултыг бөглөнө үү.</span>';return}
     S.quiz.push({t,o,c});render();
   }
+  if(a==='addmat'){
+    const t=$('mt-t').value.trim(), f=$('mt-f').files[0]?.name;
+    if(!t){$('mt-m').innerHTML='<span class="bad">Гарчгаа бичнэ үү.</span>';return}
+    const d=new Date(),z=n=>String(n).padStart(2,'0');
+    S.materials.push({t,f:f||'файлгүй',d:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`});render();
+  }
+  if(a==='savemeet'){
+    const u=$('mg-u').value.trim();
+    if(!/^https:\/\//.test(u)){$('mg-m').innerHTML='<span class="bad">https:// -ээр эхэлсэн холбоос оруулна уу.</span>';return}
+    S.meet={url:u,when:$('mg-w').value.trim()};render();$('mg-m').innerHTML='<span class="ok">Хадгалагдлаа.</span>';
+  }
+  if(a==='newpoll'){
+    const q=$('pl-q').value.trim(), o=[0,1,2,3].map(j=>$('pl-o'+j).value.trim()).filter(Boolean);
+    if(!q||o.length<2){$('pl-m').innerHTML='<span class="bad">Асуулт болон дор хаяж 2 сонголт бичнэ үү.</span>';return}
+    S.poll={q,o,v:o.map(()=>0),voted:[],open:true};render();
+  }
+  if(a==='closepoll'){S.poll.open=false;render()}
+  if(a==='vote'){const p=S.poll;if(p.open&&!p.voted.includes(S.me)){p.v[+b.dataset.i]++;p.voted.push(S.me)}render()}
+  if(a==='aigen'){S.aiM=+$('ai-m').value;S.ai=clone(BANK[S.aiM]||BANK[0]);render()}
+  if(a==='aiadd'){S.quiz.push(...S.ai);S.ai=null;render()}
+  if(a==='aidrop'){S.ai=null;render()}
+  if(a==='simchk'){
+    const sub=S.students.filter(x=>x.hwBody);const r=[];
+    for(let i=0;i<sub.length;i++)for(let j=i+1;j<sub.length;j++){const p=sim(sub[i].hwBody,sub[j].hwBody);if(p>=10)r.push({a:sub[i].name,b:sub[j].name,p})}
+    S.sims=r.sort((x,y)=>y.p-x.p);render();
+  }
   if(a==='post'){
     const t=$('np-t').value.trim();
     if(!t){$('np-m').innerHTML='<span class="bad">Зарлалын текстээ бичнэ үү.</span>';return}
@@ -302,7 +405,7 @@ document.addEventListener('click',e=>{
   if(a==='sendhw'){
     const t=$('hw-t').value.trim()||$('hw-f').files[0]?.name.replace(/\.[^.]+$/,'');
     if(!t){$('hw-m').innerHTML='<span class="bad">Ажлын нэр эсвэл файл оруулна уу.</span>';return}
-    me.hwText=t;me.late=false;me.hw=null;render();
+    me.hwText=t;me.hwBody=$('hw-b').value.trim()||me.hwBody||'';me.late=false;me.hw=null;S.sims=null;render();
   }
   if(a==='csv'){
     const rows=[['Оюутан','Ирц','Тест','Даалгавар','Шалгалт','Нийт','Үнэлгээ'],...S.students.map(s=>{const t=total(s);return [s.name,s.att+'/'+SESS,s.quiz??'',s.hw??'',s.exam??'',t,letter(t)]})];
@@ -318,7 +421,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.w){S.w[t.dataset.w]=n??0;render()}
 });
 
-function start(d){ S=d&&d.students?d:clone(S0); if(!S.posts)S.posts=clone(S0.posts); render(); timer=setInterval(tick,1000); }
+function start(d){ S=d&&d.students?d:clone(S0); for(const k of ['posts','materials','meet','poll'])if(!(k in S))S[k]=clone(S0[k]); render(); timer=setInterval(tick,1000); }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
