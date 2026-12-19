@@ -155,6 +155,7 @@ function render(){
 
 const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
 const PHONE=/^\d{4}-?\d{4}$/, SCODE=/^[A-Z0-9]{5,20}$/;
+const nphone=p=>{const d=String(p||'').replace(/\D/g,'');return d.length===8?d.slice(0,4)+'-'+d.slice(4):String(p||'').trim()};
 const ncode=c=>String(c||'').toUpperCase().replace(/\s+/g,'');
 const profCard=(p,who)=>`<div class="card"><h2>Профайл</h2>
     <label>Овог нэр<input id="pf-n" value="${esc(p.name)}"></label>
@@ -238,10 +239,10 @@ people(){
 class(){
   return `<div class="grid">
   <div class="card"><h2>Лекцийн материал</h2>
-    ${S.materials.map(m=>`<div class="q"><p>${esc(m.t)}</p><div class="note">${esc(m.f)} · ${m.d}</div></div>`).join('')}
+    ${S.materials.map((m,i)=>`<div class="q"><p>${esc(m.t)}</p><div class="row" style="justify-content:space-between;margin:0"><span class="note" style="margin:0">${esc(m.f)} · ${m.d}</span>${S.rmm===i?`<span><span class="bad">Устгах уу?</span> <button class="main" data-act="rmmyes" data-i="${i}">Тийм</button> <button data-act="rmmno">Болих</button></span>`:`<button data-act="rmm" data-i="${i}">Устгах</button>`}</div></div>`).join('')||'<p class="note">Материал алга.</p>'}
     <h3>Материал нэмэх</h3>
     <label>Гарчиг<input id="mt-t" placeholder="Жишээ нь: Лекц 3: Эрх зүйн харилцаа"></label>
-    <label style="display:block;margin-top:8px">Файл (PDF, PPT, Word)<input type="file" id="mt-f"></label>
+    <label style="display:block;margin-top:8px">Файл (PDF, PPT, PPTX, DOC, DOCX, 20 MB хүртэл)<input type="file" id="mt-f" accept=".pdf,.ppt,.pptx,.doc,.docx"></label>
     <div class="row"><button class="main" data-act="addmat">Нэмэх</button></div><div class="msg" id="mt-m"></div>
   </div>
   <div class="card"><h2>Онлайн хичээл</h2>
@@ -272,7 +273,7 @@ news(){
   <div class="card"><h2>Шинэ зарлал</h2>
     <label>Оюутнууддаа хэлэх зүйл<textarea id="np-t" rows="4" placeholder="Жишээ нь: Маргааш хичээл 10 минут хоцорч эхэлнэ."></textarea></label>
     <div class="row"><button class="main" data-act="post">Бүх оюутанд илгээх</button></div><div class="msg" id="np-m"></div>
-    <p class="note">Оюутны утсанд мэдэгдэл очно. Хэн уншсаныг та баруун талд харна.</p>
+    <p class="note">Оюутан бүрийн и-мэйлд мэдэгдэл очно. Хэн уншсаныг та баруун талд харна.</p>
   </div>
   <div class="card"><h2>Илгээсэн зарлал</h2>
   ${S.posts.map(p=>{const un=S.students.filter((s,i)=>!p.read.includes(i));return `<div class="q"><p style="font-weight:400">${esc(p.t)}</p>
@@ -435,6 +436,9 @@ document.addEventListener('click',e=>{
     S.quiz.push({t,o,c});render();
   }
   if(a==='home'){S.view='home';render();return}
+  if(a==='rmm'){S.rmm=+b.dataset.i;render();return}
+  if(a==='rmmno'){S.rmm=null;render();return}
+  if(a==='rmmyes'){S.materials.splice(+b.dataset.i,1);S.rmm=null;S.aiM=0;render();return}
   if(a==='setcode'){
     const k=ncode($('nc-k').value),m=$('nck-m');
     if(!SCODE.test(k)){m.innerHTML='<span class="bad">Оюутны код латин үсэг, тоо, 5–20 тэмдэгт байна.</span>';return}
@@ -445,7 +449,7 @@ document.addEventListener('click',e=>{
     const p=S.role==='t'?S.prof:S.students[S.me], n=$('pf-n').value.trim(), ph=$('pf-p').value.trim(), m=$('pf-m');
     if(!n){m.innerHTML='<span class="bad">Нэрээ бичнэ үү.</span>';return}
     if(ph&&!PHONE.test(ph)){m.innerHTML='<span class="bad">Утас 8 оронтой байна (9911-2233).</span>';return}
-    p.name=n;p.email=$('pf-e').value.trim();p.phone=ph;render();$('pf-m').innerHTML='<span class="ok">Хадгалагдлаа.</span>';return;
+    p.name=n;p.email=$('pf-e').value.trim();p.phone=nphone(ph);render();$('pf-m').innerHTML='<span class="ok">Хадгалагдлаа.</span>';return;
   }
   if(a==='open'){S.view='course';S.tab='news';render();return}
   if(a==='gopeople'){S.role='t';S.view='course';S.tab='people';render();return}
@@ -466,12 +470,14 @@ document.addEventListener('click',e=>{
     if(ph&&!PHONE.test(ph)){m.innerHTML='<span class="bad">Утас 8 оронтой байна (9911-2233).</span>';return}
     const ex=S.students.findIndex(x=>(x.code||'').toUpperCase()===k);
     if(ex>=0){m.innerHTML='<span class="bad">Энэ оюутны код аль хэдийн хичээлд нэгдсэн байна.</span>';return}
-    S.students.push({name:n,code:k,phone:ph,email:'',joined:today(),att:0,quiz:null,hw:null,exam:null,hwText:'',hwBody:'',late:false,taken:false});
+    S.students.push({name:n,code:k,phone:nphone(ph),email:'',joined:today(),att:0,quiz:null,hw:null,exam:null,hwText:'',hwBody:'',late:false,taken:false});
     S.me=S.students.length-1;S.view='course';S.tab='news';render();
   }
   if(a==='addmat'){
-    const t=$('mt-t').value.trim(), f=$('mt-f').files[0]?.name;
+    const t=$('mt-t').value.trim(), F=$('mt-f').files[0], f=F?.name;
     if(!t){$('mt-m').innerHTML='<span class="bad">Гарчгаа бичнэ үү.</span>';return}
+    if(F&&!/\.(pdf|pptx?|docx?)$/i.test(f)){$('mt-m').innerHTML='<span class="bad">Зөвхөн PDF, PPT, PPTX, DOC, DOCX файл.</span>';return}
+    if(F&&F.size>20*1024*1024){$('mt-m').innerHTML='<span class="bad">Файл 20 MB-аас хэтэрсэн байна.</span>';return}
     const d=new Date(),z=n=>String(n).padStart(2,'0');
     S.materials.push({t,f:f||'файлгүй',d:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`});render();
   }
