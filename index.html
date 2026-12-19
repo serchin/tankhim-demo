@@ -92,12 +92,13 @@ td.n,th.n{text-align:right}
 {
 const S0 = {
   role:'t', view:'home', tab:'news', rm:null, q:'',
+  prof:{name:'Үүрцайх Б.',email:'teacher@tankhim.mn',phone:'9900-1122'},
   courses:[{t:'Эрх зүйн үндэс',term:'2027 хавар',code:'TNH-482',main:true}], me:0, session:7, code:'', codeAt:0,
   w:{att:10,quiz:30,hw:30,exam:30},
   students:[
     {name:'Болд Б.',code:'B221910101',phone:'9911-2201',email:'bold@stud.mn',joined:'2026-12-02',hwBody:'Иргэний эрх зүйн субъект гэдэг нь эрх эдэлж үүрэг хүлээх чадвартай этгээд юм. Үүнд хувь хүн болон хуулийн этгээд хамаарна. Хувь хүний эрх зүйн чадвар төрснөөр үүсч нас барснаар дуусгавар болно.',att:6,quiz:83,hw:88,exam:79,hwText:'Иргэний эрх зүйн субъектын тухай эссе',late:false,taken:true},
     {name:'Сарнай Г.',code:'B221910114',phone:'8811-4523',email:'sarnai@stud.mn',joined:'2026-12-02',hwBody:'Хуулийн эх сурвалж нь хэм хэмжээ ямар хэлбэрээр илэрхийлэгдэж байгааг харуулна. Монголд Үндсэн хууль хамгийн дээд хүчинтэй бөгөөд түүний дараа хууль, олон улсын гэрээ, захиргааны акт ордог.',att:7,quiz:100,hw:95,exam:91,hwText:'Хуулийн эх сурвалжийн ангилал',late:false,taken:true},
-    {name:'Тэмүүлэн Д.',code:'B221910127',phone:'9505-7731',email:'temuulen@stud.mn',joined:'2026-12-03',att:4,quiz:67,hw:null,exam:58,hwText:'',late:false,taken:true},
+    {name:'Тэмүүлэн Д.',code:'',phone:'9505-7731',email:'temuulen@stud.mn',joined:'2026-12-03',att:4,quiz:67,hw:null,exam:58,hwText:'',late:false,taken:true},
     {name:'Номин Э.',code:'B221910135',phone:'8890-1146',email:'nomin@stud.mn',joined:'2026-12-03',hwBody:'Үндсэн хуулийн хяналтыг Үндсэн хуулийн цэц хэрэгжүүлдэг. Цэц хууль болон бусад шийдвэр Үндсэн хуульд нийцэж байгаа эсэх талаар дүгнэлт гаргана.',att:6,quiz:null,hw:72,exam:70,hwText:'Үндсэн хуулийн хяналтын тухай',late:true,taken:false},
     {name:'Анужин О.',code:'B221910142',phone:'9977-3308',email:'anujin@stud.mn',joined:'2026-12-04',hwBody:'Иргэний эрх зүйн субъект гэдэг нь эрх эдэлж үүрэг хүлээх чадвартай этгээд юм. Үүнд хувь хүн болон хуулийн этгээд хамаарна. Эрх зүйн хариуцлага нь энэ этгээдүүдэд хууль зөрчсөн үед ногдоно.',att:7,quiz:83,hw:81,exam:85,hwText:'Эрх зүйн хариуцлагын төрлүүд',late:false,taken:true},
     {name:'Ганбат С.',code:'B221910156',phone:'9119-6620',email:'ganbat@stud.mn',joined:'2026-12-05',hwBody:'Гэрээ гэдэг нь талуудын эрх, үүргийг бий болгох, өөрчлөх, дуусгавар болгох тухай тохиролцоо юм. Гэрээ байгуулахад талуудын хүсэл зориг чөлөөтэй илэрхийлэгдсэн байх ёстой.',att:5,quiz:33,hw:60,exam:null,hwText:'Гэрээний эрх зүй',late:false,taken:true}
@@ -144,21 +145,35 @@ function render(){
   $('r-t').setAttribute('aria-pressed',S.role==='t');
   $('r-s').setAttribute('aria-pressed',S.role==='s');
   $('cnt').textContent=S.students.length+' оюутан · '+S.session+'/'+SESS+' дахь хичээл';
-  const home=S.view==='home';
-  $('crs').hidden=home; $('tabs').hidden=home;
-  const body=home?(S.role==='t'?Home.t:Home.s)():(S.role==='t'?T:St)[S.tab]();
+  const home=S.view==='home', need=!home&&S.role==='s'&&S.students[S.me]&&!S.students[S.me].code;
+  $('crs').hidden=home; $('tabs').hidden=home||need;
+  const body=need?needCode():home?(S.role==='t'?Home.t:Home.s)():(S.role==='t'?T:St)[S.tab]();
   $('tabs').innerHTML=TABS[S.role].map(([k,l])=>{const n=k==='news'&&S.role==='s'?S.posts.filter(p=>!p.read.includes(S.me)).length:0;return `<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}${n?` <span class="badge">${n}</span>`:''}</button>`}).join('');
   $('app').innerHTML=body;
   save();
 }
 
 const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const PHONE=/^\d{4}-?\d{4}$/, SCODE=/^[A-Z0-9]{5,20}$/;
+const ncode=c=>String(c||'').toUpperCase().replace(/\s+/g,'');
+const profCard=(p,who)=>`<div class="card"><h2>Профайл</h2>
+    <label>Овог нэр<input id="pf-n" value="${esc(p.name)}"></label>
+    <label style="display:block;margin-top:8px">И-мэйл<input id="pf-e" type="email" value="${esc(p.email||'')}"></label>
+    <label style="display:block;margin-top:8px">Утас<input id="pf-p" inputmode="tel" placeholder="9911-2233" value="${esc(p.phone||'')}"></label>
+    ${who==='s'?`<p class="note">Оюутны код: <b>${esc(p.code||'оруулаагүй')}</b></p>`:''}
+    <div class="row"><button class="main" data-act="saveprof">Хадгалах</button></div><div class="msg" id="pf-m"></div></div>`;
 const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function removeStudent(i){
   S.students.splice(i,1);
   const fix=a=>a.filter(x=>x!==i).map(x=>x>i?x-1:x);
   S.today=fix(S.today); S.posts.forEach(p=>p.read=fix(p.read)); if(S.poll)S.poll.voted=fix(S.poll.voted);
   if(S.me>=S.students.length)S.me=0; S.sims=null; S.rm=null;
+}
+function needCode(){
+  return `<div class="card">${pick()}<h2>Оюутны кодоо оруулна уу</h2>
+  <p>Та энэ хичээлд оюутны кодгүй нэгдсэн байна. Багш таныг танихын тулд кодоо оруулсны дараа хичээлийн хэсгүүд нээгдэнэ.</p>
+  <div class="row" style="max-width:420px"><input id="nc-k" placeholder="Жишээ нь: B221910127" autocapitalize="characters"><button class="main" data-act="setcode">Хадгалах</button></div>
+  <div class="msg" id="nck-m"></div></div>`;
 }
 const Home={
 t(){
@@ -175,7 +190,7 @@ t(){
     <label style="display:block;margin-top:8px">Улирал<input id="nc-s" value="2027 хавар"></label>
     <div class="row"><button class="main" data-act="newcourse">Үүсгэх</button></div><div class="msg" id="nc-m"></div>
     <p class="note">Үүсгэмэгц нэгдэх код гарна. Кодыг оюутнууддаа өгөхөд тэд хаанаас ч нэгдэнэ.</p>
-  </div></div>`;
+  </div>${profCard(S.prof,'t')}</div>`;
 },
 s(){
   const me=S.students[S.me];
@@ -189,9 +204,10 @@ s(){
     <label>Хичээлийн код<input id="jn-c" placeholder="TNH-482" autocapitalize="characters"></label>
     <label style="display:block;margin-top:8px">Овог нэр<input id="jn-n" placeholder="Жишээ нь: Дорж Б."></label>
     <label style="display:block;margin-top:8px">Оюутны код<input id="jn-k" placeholder="Жишээ нь: B221910170" autocapitalize="characters"></label>
-    <label style="display:block;margin-top:8px">Утас<input id="jn-p" inputmode="tel" placeholder="9911-2233"></label>
+    <label style="display:block;margin-top:8px">Утас (заавал биш)<input id="jn-p" inputmode="tel" placeholder="9911-2233"></label>
     <div class="row"><button class="main" data-act="join">Нэгдэх</button></div><div class="msg" id="jn-m"></div>
-  </div></div>`;
+    <p class="note">Оюутны код: латин үсэг, тоо, 5–20 тэмдэгт. Утас заавал биш.</p>
+  </div>${me?profCard(me,'s'):''}</div>`;
 }
 };
 
@@ -214,7 +230,7 @@ people(){
   return `<div class="card"><h2>Оюутнууд · ${S.students.length}</h2>
   <div class="row" style="max-width:420px"><input id="pp-q" type="search" placeholder="Нэр эсвэл оюутны кодоор хайх" value="${esc(S.q)}"></div>
   <div class="scroll"><table><thead><tr><th>№</th><th>Нэр</th><th>Оюутны код</th><th>Утас</th><th>И-мэйл</th><th>Нэгдсэн</th><th></th></tr></thead><tbody>
-  ${rows.map(({s,i},k)=>`<tr><td>${k+1}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.code||'—')}</td><td>${esc(s.phone||'—')}</td><td>${esc(s.email||'—')}</td><td>${esc(s.joined||'—')}</td>
+  ${rows.map(({s,i},k)=>`<tr><td>${k+1}</td><td><b>${esc(s.name)}</b></td><td>${s.code?esc(s.code):'<span class="bad">оруулаагүй</span>'}</td><td>${esc(s.phone||'—')}</td><td>${esc(s.email||'—')}</td><td>${esc(s.joined||'—')}</td>
    <td class="n">${S.rm===i?`<span class="bad">Хасах уу?</span> <button class="main" data-act="rmyes" data-i="${i}">Тийм</button> <button data-act="rmno">Болих</button>`:`<button data-act="rm" data-i="${i}">Хасах</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="note">Олдсонгүй.</td></tr>'}
   </tbody></table></div>
   <p class="note">Оюутан хичээлийн код болон оюутны кодоо оруулж нэгдэнэ. Оюутны код нийт дүнгийн CSV-д мөн гарна. Оюутнууд бие биенийхээ жагсаалтыг харахгүй.</p></div>`;
@@ -419,6 +435,18 @@ document.addEventListener('click',e=>{
     S.quiz.push({t,o,c});render();
   }
   if(a==='home'){S.view='home';render();return}
+  if(a==='setcode'){
+    const k=ncode($('nc-k').value),m=$('nck-m');
+    if(!SCODE.test(k)){m.innerHTML='<span class="bad">Оюутны код латин үсэг, тоо, 5–20 тэмдэгт байна.</span>';return}
+    if(S.students.some((x,i)=>i!==S.me&&(x.code||'').toUpperCase()===k)){m.innerHTML='<span class="bad">Энэ код өөр оюутанд бүртгэлтэй байна.</span>';return}
+    S.students[S.me].code=k;render();return;
+  }
+  if(a==='saveprof'){
+    const p=S.role==='t'?S.prof:S.students[S.me], n=$('pf-n').value.trim(), ph=$('pf-p').value.trim(), m=$('pf-m');
+    if(!n){m.innerHTML='<span class="bad">Нэрээ бичнэ үү.</span>';return}
+    if(ph&&!PHONE.test(ph)){m.innerHTML='<span class="bad">Утас 8 оронтой байна (9911-2233).</span>';return}
+    p.name=n;p.email=$('pf-e').value.trim();p.phone=ph;render();$('pf-m').innerHTML='<span class="ok">Хадгалагдлаа.</span>';return;
+  }
   if(a==='open'){S.view='course';S.tab='news';render();return}
   if(a==='gopeople'){S.role='t';S.view='course';S.tab='people';render();return}
   if(a==='rm'){S.rm=+b.dataset.i;render()}
@@ -431,9 +459,11 @@ document.addEventListener('click',e=>{
     S.courses.push({t,term:$('nc-s').value.trim()||'—',code:L[r(24)]+L[r(24)]+L[r(24)]+'-'+(100+r(900))});render();
   }
   if(a==='join'){
-    const c=norm($('jn-c').value), n=$('jn-n').value.trim(), k=$('jn-k').value.trim().toUpperCase(), ph=$('jn-p').value.trim(), m=$('jn-m');
+    const c=norm($('jn-c').value), n=$('jn-n').value.trim(), k=ncode($('jn-k').value), ph=$('jn-p').value.trim(), m=$('jn-m');
     if(c!==norm('TNH-482')){m.innerHTML='<span class="bad">Ийм кодтой хичээл олдсонгүй.</span>';return}
     if(!n||!k){m.innerHTML='<span class="bad">Нэр болон оюутны кодоо оруулна уу.</span>';return}
+    if(!SCODE.test(k)){m.innerHTML='<span class="bad">Оюутны код латин үсэг, тоо, 5–20 тэмдэгт байна.</span>';return}
+    if(ph&&!PHONE.test(ph)){m.innerHTML='<span class="bad">Утас 8 оронтой байна (9911-2233).</span>';return}
     const ex=S.students.findIndex(x=>(x.code||'').toUpperCase()===k);
     if(ex>=0){m.innerHTML='<span class="bad">Энэ оюутны код аль хэдийн хичээлд нэгдсэн байна.</span>';return}
     S.students.push({name:n,code:k,phone:ph,email:'',joined:today(),att:0,quiz:null,hw:null,exam:null,hwText:'',hwBody:'',late:false,taken:false});
@@ -505,7 +535,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.w){S.w[t.dataset.w]=n??0;render()}
 });
 
-function start(d){ S=d&&d.students?d:clone(S0); for(const k of ['posts','materials','meet','poll','courses','view','q','rm'])if(!(k in S))S[k]=clone(S0[k]); S.students.forEach(x=>{const o=S0.students.find(y=>y.name===x.name);if(o&&!x.code){x.code=o.code;x.phone=o.phone;x.email=o.email;x.joined=o.joined}}); render(); timer=setInterval(tick,1000); }
+function start(d){ S=d&&d.students?d:clone(S0); for(const k of ['posts','materials','meet','poll','courses','view','q','rm'])if(!(k in S))S[k]=clone(S0[k]); if(!S.prof)S.prof=clone(S0.prof); S.students.forEach(x=>{const o=S0.students.find(y=>y.name===x.name);if(o&&x.code===undefined){x.code=o.code;x.phone=o.phone;x.email=o.email;x.joined=o.joined}}); render(); timer=setInterval(tick,1000); }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
