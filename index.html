@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Танхим — демо</title>
-<meta name="claude:search" content="Их сургуулийн багш, оюутанд зориулсан сургалтын системийн ажилладаг демо. Багш зарлал илгээж, лекцийн материал ба онлайн хичээлийн холбоос хуваалцаж, хичээлийн үеэр шууд санал асуулга явуулж, AI-аар асуулт гаргаж, хуулбар шалгаж, тест үүсгэж, даалгавар дүгнэж, QR кодоор ирц авч, нийт дүнг хэсэг тус бүрийн эзлэх хувиар гаргана. Оюутан тест өгч, даалгавар илгээж, кодоор ирцээ бүртгүүлж, өөрийн дүнгээ харна. Google Classroom, Moodle маягийн LMS.">
+<meta name="claude:search" content="Их сургуулийн багш, оюутанд зориулсан сургалтын системийн ажилладаг демо. Багш хичээл үүсгэж кодоор оюутнаа нэгтгэж, оюутны жагсаалтаа харж, зарлал илгээж, лекцийн материал ба онлайн хичээлийн холбоос хуваалцаж, хичээлийн үеэр шууд санал асуулга явуулж, AI-аар асуулт гаргаж, хуулбар шалгаж, тест үүсгэж, даалгавар дүгнэж, QR кодоор ирц авч, нийт дүнг хэсэг тус бүрийн эзлэх хувиар гаргана. Оюутан тест өгч, даалгавар илгээж, кодоор ирцээ бүртгүүлж, өөрийн дүнгээ харна. Google Classroom, Moodle маягийн LMS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -19,6 +19,7 @@ button.main{background:var(--red);border-color:var(--red);color:#fff}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--grey);background:var(--bg);border-radius:0;width:100%}
 .scroll{overflow-x:auto}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -34,6 +35,7 @@ header{border-top:10px solid var(--ink);padding:20px 16px 0;max-width:1240px;mar
 .roles button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .course{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:20px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px}
 .course b{font-weight:800}
+.course .back,.course .link{border:0;background:none;padding:0;min-height:32px;font:inherit;font-weight:700;color:var(--red);cursor:pointer;text-decoration:underline}
 .course .code{color:var(--red);font-weight:800;letter-spacing:.05em}
 nav{display:flex;gap:0;overflow-x:auto;margin-top:0}
 nav button{border:0;border-bottom:4px solid transparent;background:none;flex:none}
@@ -48,7 +50,7 @@ nav button[aria-selected=true]{border-bottom-color:var(--red)}
       <button id="r-s" aria-pressed="false">Оюутан</button>
     </div>
   </div>
-  <div class="course"><span><b>Эрх зүйн үндэс</b> · 2027 хавар</span><span>Хичээлд нэгдэх код: <span class="code">TNH-482</span></span><span id="cnt"></span></div>
+  <div class="course" id="crs"><button class="back" data-act="home">← Миний хичээлүүд</button><span><b>Эрх зүйн үндэс</b> · 2027 хавар</span><span>Хичээлд нэгдэх код: <span class="code">TNH-482</span></span><button class="link" id="cnt" data-act="gopeople"></button></div>
   <p class="note">Демо: нэрс, оноо бүгд жишээ өгөгдөл. Өөрчлөлт зөвхөн энэ хуудсанд хадгалагдана.</p>
   <nav id="tabs" role="tablist"></nav>
 </header>
@@ -79,6 +81,7 @@ td.n,th.n{text-align:right}
 .bar{height:6px;background:var(--line)}.bar i{display:block;height:100%;background:var(--red)}
 .w input{width:72px;text-align:right}
 .msg{min-height:24px;margin-top:8px}
+.link-btn{border:0;background:none;padding:0;min-height:32px;font-weight:700;color:var(--red);text-decoration:underline;cursor:pointer}
 .badge{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:800;padding:1px 7px;margin-left:4px}
 .one{border-left:4px solid var(--red);padding:8px 12px;background:var(--soft);margin:0 0 24px}
 @media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}}
@@ -88,15 +91,16 @@ td.n,th.n{text-align:right}
 <script>
 {
 const S0 = {
-  role:'t', tab:'news', me:0, session:7, code:'', codeAt:0,
+  role:'t', view:'home', tab:'news', rm:null, q:'',
+  courses:[{t:'Эрх зүйн үндэс',term:'2027 хавар',code:'TNH-482',main:true}], me:0, session:7, code:'', codeAt:0,
   w:{att:10,quiz:30,hw:30,exam:30},
   students:[
-    {name:'Болд Б.',hwBody:'Иргэний эрх зүйн субъект гэдэг нь эрх эдэлж үүрэг хүлээх чадвартай этгээд юм. Үүнд хувь хүн болон хуулийн этгээд хамаарна. Хувь хүний эрх зүйн чадвар төрснөөр үүсч нас барснаар дуусгавар болно.',att:6,quiz:83,hw:88,exam:79,hwText:'Иргэний эрх зүйн субъектын тухай эссе',late:false,taken:true},
-    {name:'Сарнай Г.',hwBody:'Хуулийн эх сурвалж нь хэм хэмжээ ямар хэлбэрээр илэрхийлэгдэж байгааг харуулна. Монголд Үндсэн хууль хамгийн дээд хүчинтэй бөгөөд түүний дараа хууль, олон улсын гэрээ, захиргааны акт ордог.',att:7,quiz:100,hw:95,exam:91,hwText:'Хуулийн эх сурвалжийн ангилал',late:false,taken:true},
-    {name:'Тэмүүлэн Д.',att:4,quiz:67,hw:null,exam:58,hwText:'',late:false,taken:true},
-    {name:'Номин Э.',hwBody:'Үндсэн хуулийн хяналтыг Үндсэн хуулийн цэц хэрэгжүүлдэг. Цэц хууль болон бусад шийдвэр Үндсэн хуульд нийцэж байгаа эсэх талаар дүгнэлт гаргана.',att:6,quiz:null,hw:72,exam:70,hwText:'Үндсэн хуулийн хяналтын тухай',late:true,taken:false},
-    {name:'Анужин О.',hwBody:'Иргэний эрх зүйн субъект гэдэг нь эрх эдэлж үүрэг хүлээх чадвартай этгээд юм. Үүнд хувь хүн болон хуулийн этгээд хамаарна. Эрх зүйн хариуцлага нь энэ этгээдүүдэд хууль зөрчсөн үед ногдоно.',att:7,quiz:83,hw:81,exam:85,hwText:'Эрх зүйн хариуцлагын төрлүүд',late:false,taken:true},
-    {name:'Ганбат С.',hwBody:'Гэрээ гэдэг нь талуудын эрх, үүргийг бий болгох, өөрчлөх, дуусгавар болгох тухай тохиролцоо юм. Гэрээ байгуулахад талуудын хүсэл зориг чөлөөтэй илэрхийлэгдсэн байх ёстой.',att:5,quiz:33,hw:60,exam:null,hwText:'Гэрээний эрх зүй',late:false,taken:true}
+    {name:'Болд Б.',code:'B221910101',phone:'9911-2201',email:'bold@stud.mn',joined:'2026-12-02',hwBody:'Иргэний эрх зүйн субъект гэдэг нь эрх эдэлж үүрэг хүлээх чадвартай этгээд юм. Үүнд хувь хүн болон хуулийн этгээд хамаарна. Хувь хүний эрх зүйн чадвар төрснөөр үүсч нас барснаар дуусгавар болно.',att:6,quiz:83,hw:88,exam:79,hwText:'Иргэний эрх зүйн субъектын тухай эссе',late:false,taken:true},
+    {name:'Сарнай Г.',code:'B221910114',phone:'8811-4523',email:'sarnai@stud.mn',joined:'2026-12-02',hwBody:'Хуулийн эх сурвалж нь хэм хэмжээ ямар хэлбэрээр илэрхийлэгдэж байгааг харуулна. Монголд Үндсэн хууль хамгийн дээд хүчинтэй бөгөөд түүний дараа хууль, олон улсын гэрээ, захиргааны акт ордог.',att:7,quiz:100,hw:95,exam:91,hwText:'Хуулийн эх сурвалжийн ангилал',late:false,taken:true},
+    {name:'Тэмүүлэн Д.',code:'B221910127',phone:'9505-7731',email:'temuulen@stud.mn',joined:'2026-12-03',att:4,quiz:67,hw:null,exam:58,hwText:'',late:false,taken:true},
+    {name:'Номин Э.',code:'B221910135',phone:'8890-1146',email:'nomin@stud.mn',joined:'2026-12-03',hwBody:'Үндсэн хуулийн хяналтыг Үндсэн хуулийн цэц хэрэгжүүлдэг. Цэц хууль болон бусад шийдвэр Үндсэн хуульд нийцэж байгаа эсэх талаар дүгнэлт гаргана.',att:6,quiz:null,hw:72,exam:70,hwText:'Үндсэн хуулийн хяналтын тухай',late:true,taken:false},
+    {name:'Анужин О.',code:'B221910142',phone:'9977-3308',email:'anujin@stud.mn',joined:'2026-12-04',hwBody:'Иргэний эрх зүйн субъект гэдэг нь эрх эдэлж үүрэг хүлээх чадвартай этгээд юм. Үүнд хувь хүн болон хуулийн этгээд хамаарна. Эрх зүйн хариуцлага нь энэ этгээдүүдэд хууль зөрчсөн үед ногдоно.',att:7,quiz:83,hw:81,exam:85,hwText:'Эрх зүйн хариуцлагын төрлүүд',late:false,taken:true},
+    {name:'Ганбат С.',code:'B221910156',phone:'9119-6620',email:'ganbat@stud.mn',joined:'2026-12-05',hwBody:'Гэрээ гэдэг нь талуудын эрх, үүргийг бий болгох, өөрчлөх, дуусгавар болгох тухай тохиролцоо юм. Гэрээ байгуулахад талуудын хүсэл зориг чөлөөтэй илэрхийлэгдсэн байх ёстой.',att:5,quiz:33,hw:60,exam:null,hwText:'Гэрээний эрх зүй',late:false,taken:true}
   ],
   today:[],
   quiz:[
@@ -123,7 +127,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SESS=12;
 
-const TABS={t:[['news','Зарлал'],['class','Хичээл'],['live','Шууд асуулт'],['quiz','Тест'],['hw','Даалгавар'],['att','Ирц'],['book','Нийт дүн']],
+const TABS={t:[['news','Зарлал'],['people','Оюутнууд'],['class','Хичээл'],['live','Шууд асуулт'],['quiz','Тест'],['hw','Даалгавар'],['att','Ирц'],['book','Нийт дүн']],
             s:[['news','Зарлал'],['class','Хичээл'],['live','Шууд асуулт'],['quiz','Тест өгөх'],['hw','Даалгавар илгээх'],['att','Ирц бүртгүүлэх'],['book','Миний дүн']]};
 
 function total(st){
@@ -140,11 +144,56 @@ function render(){
   $('r-t').setAttribute('aria-pressed',S.role==='t');
   $('r-s').setAttribute('aria-pressed',S.role==='s');
   $('cnt').textContent=S.students.length+' оюутан · '+S.session+'/'+SESS+' дахь хичээл';
-  const body=(S.role==='t'?T:St)[S.tab]();
+  const home=S.view==='home';
+  $('crs').hidden=home; $('tabs').hidden=home;
+  const body=home?(S.role==='t'?Home.t:Home.s)():(S.role==='t'?T:St)[S.tab]();
   $('tabs').innerHTML=TABS[S.role].map(([k,l])=>{const n=k==='news'&&S.role==='s'?S.posts.filter(p=>!p.read.includes(S.me)).length:0;return `<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}${n?` <span class="badge">${n}</span>`:''}</button>`}).join('');
   $('app').innerHTML=body;
   save();
 }
+
+const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function removeStudent(i){
+  S.students.splice(i,1);
+  const fix=a=>a.filter(x=>x!==i).map(x=>x>i?x-1:x);
+  S.today=fix(S.today); S.posts.forEach(p=>p.read=fix(p.read)); if(S.poll)S.poll.voted=fix(S.poll.voted);
+  if(S.me>=S.students.length)S.me=0; S.sims=null; S.rm=null;
+}
+const Home={
+t(){
+  return `<div class="grid">
+  <div class="card"><h2>Миний хичээлүүд</h2>
+    ${S.courses.map((c,i)=>`<div class="q"><div class="row" style="justify-content:space-between;margin:0">
+      <span><b>${esc(c.t)}</b> · ${esc(c.term)}</span><span class="grade">Багш</span></div>
+      <div class="row" style="justify-content:space-between"><span class="note" style="margin:0">Нэгдэх код: <b class="code" style="color:var(--red)">${esc(c.code)}</b></span>
+      ${c.main?`<button class="link-btn" data-act="gopeople">${S.students.length} оюутан</button>`:'<span class="note" style="margin:0">0 оюутан</span>'}</div>
+      ${c.main?'<div class="row"><button class="main" data-act="open">Хичээл рүү орох</button></div>':'<p class="note">Демо: зөвхөн «Эрх зүйн үндэс» хичээл бүрэн ажиллана.</p>'}</div>`).join('')}
+  </div>
+  <div class="card"><h2>Хичээл үүсгэх</h2>
+    <label>Хичээлийн нэр<input id="nc-t" placeholder="Жишээ нь: Иргэний эрх зүй"></label>
+    <label style="display:block;margin-top:8px">Улирал<input id="nc-s" value="2027 хавар"></label>
+    <div class="row"><button class="main" data-act="newcourse">Үүсгэх</button></div><div class="msg" id="nc-m"></div>
+    <p class="note">Үүсгэмэгц нэгдэх код гарна. Кодыг оюутнууддаа өгөхөд тэд хаанаас ч нэгдэнэ.</p>
+  </div></div>`;
+},
+s(){
+  const me=S.students[S.me];
+  return `<div class="grid">
+  <div class="card"><h2>Миний хичээлүүд</h2>${pick()}
+    ${me?`<div class="q"><div class="row" style="justify-content:space-between;margin:0"><span><b>Эрх зүйн үндэс</b> · 2027 хавар</span><span class="grade">Оюутан</span></div>
+    <div class="row"><button class="main" data-act="open">Хичээл рүү орох</button></div></div>`:''}
+  </div>
+  <div class="card"><h2>Хичээлд нэгдэх</h2>
+    <p>Багшаас авсан кодоо оруулна. Демо дээрх код: <b style="color:var(--red)">TNH-482</b></p>
+    <label>Хичээлийн код<input id="jn-c" placeholder="TNH-482" autocapitalize="characters"></label>
+    <label style="display:block;margin-top:8px">Овог нэр<input id="jn-n" placeholder="Жишээ нь: Дорж Б."></label>
+    <label style="display:block;margin-top:8px">Оюутны код<input id="jn-k" placeholder="Жишээ нь: B221910170" autocapitalize="characters"></label>
+    <label style="display:block;margin-top:8px">Утас<input id="jn-p" inputmode="tel" placeholder="9911-2233"></label>
+    <div class="row"><button class="main" data-act="join">Нэгдэх</button></div><div class="msg" id="jn-m"></div>
+  </div></div>`;
+}
+};
 
 const BANK=[
   [{t:'Эрх зүйн хэм хэмжээний бүтцэд аль нь хамаарахгүй вэ?',o:['Таамаглал','Диспозиц','Санкц','Тогтоол'],c:3},
@@ -159,6 +208,17 @@ const pollView=p=>{const tot=p.v.reduce((a,b)=>a+b,0)||1;return p.o.map((o,i)=>`
 
 /* ---------- Багшийн хэсэг ---------- */
 const T={
+people(){
+  const q=S.q.trim().toLowerCase();
+  const rows=S.students.map((s,i)=>({s,i})).filter(({s})=>!q||(s.name+' '+(s.code||'')).toLowerCase().includes(q));
+  return `<div class="card"><h2>Оюутнууд · ${S.students.length}</h2>
+  <div class="row" style="max-width:420px"><input id="pp-q" type="search" placeholder="Нэр эсвэл оюутны кодоор хайх" value="${esc(S.q)}"></div>
+  <div class="scroll"><table><thead><tr><th>№</th><th>Нэр</th><th>Оюутны код</th><th>Утас</th><th>И-мэйл</th><th>Нэгдсэн</th><th></th></tr></thead><tbody>
+  ${rows.map(({s,i},k)=>`<tr><td>${k+1}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.code||'—')}</td><td>${esc(s.phone||'—')}</td><td>${esc(s.email||'—')}</td><td>${esc(s.joined||'—')}</td>
+   <td class="n">${S.rm===i?`<span class="bad">Хасах уу?</span> <button class="main" data-act="rmyes" data-i="${i}">Тийм</button> <button data-act="rmno">Болих</button>`:`<button data-act="rm" data-i="${i}">Хасах</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="note">Олдсонгүй.</td></tr>'}
+  </tbody></table></div>
+  <p class="note">Оюутан хичээлийн код болон оюутны кодоо оруулж нэгдэнэ. Оюутны код нийт дүнгийн CSV-д мөн гарна. Оюутнууд бие биенийхээ жагсаалтыг харахгүй.</p></div>`;
+},
 class(){
   return `<div class="grid">
   <div class="card"><h2>Лекцийн материал</h2>
@@ -358,6 +418,27 @@ document.addEventListener('click',e=>{
     if(!t||o.some(x=>!x)){$('nq-m').innerHTML='<span class="bad">Асуулт болон 4 хариултыг бөглөнө үү.</span>';return}
     S.quiz.push({t,o,c});render();
   }
+  if(a==='home'){S.view='home';render();return}
+  if(a==='open'){S.view='course';S.tab='news';render();return}
+  if(a==='gopeople'){S.role='t';S.view='course';S.tab='people';render();return}
+  if(a==='rm'){S.rm=+b.dataset.i;render()}
+  if(a==='rmno'){S.rm=null;render()}
+  if(a==='rmyes'){removeStudent(+b.dataset.i);render()}
+  if(a==='newcourse'){
+    const t=$('nc-t').value.trim();
+    if(!t){$('nc-m').innerHTML='<span class="bad">Хичээлийн нэрээ бичнэ үү.</span>';return}
+    const L='ABCDEFGHJKLMNPQRSTUVWXYZ',r=n=>Math.floor(Math.random()*n);
+    S.courses.push({t,term:$('nc-s').value.trim()||'—',code:L[r(24)]+L[r(24)]+L[r(24)]+'-'+(100+r(900))});render();
+  }
+  if(a==='join'){
+    const c=norm($('jn-c').value), n=$('jn-n').value.trim(), k=$('jn-k').value.trim().toUpperCase(), ph=$('jn-p').value.trim(), m=$('jn-m');
+    if(c!==norm('TNH-482')){m.innerHTML='<span class="bad">Ийм кодтой хичээл олдсонгүй.</span>';return}
+    if(!n||!k){m.innerHTML='<span class="bad">Нэр болон оюутны кодоо оруулна уу.</span>';return}
+    const ex=S.students.findIndex(x=>(x.code||'').toUpperCase()===k);
+    if(ex>=0){m.innerHTML='<span class="bad">Энэ оюутны код аль хэдийн хичээлд нэгдсэн байна.</span>';return}
+    S.students.push({name:n,code:k,phone:ph,email:'',joined:today(),att:0,quiz:null,hw:null,exam:null,hwText:'',hwBody:'',late:false,taken:false});
+    S.me=S.students.length-1;S.view='course';S.tab='news';render();
+  }
   if(a==='addmat'){
     const t=$('mt-t').value.trim(), f=$('mt-f').files[0]?.name;
     if(!t){$('mt-m').innerHTML='<span class="bad">Гарчгаа бичнэ үү.</span>';return}
@@ -408,10 +489,13 @@ document.addEventListener('click',e=>{
     me.hwText=t;me.hwBody=$('hw-b').value.trim()||me.hwBody||'';me.late=false;me.hw=null;S.sims=null;render();
   }
   if(a==='csv'){
-    const rows=[['Оюутан','Ирц','Тест','Даалгавар','Шалгалт','Нийт','Үнэлгээ'],...S.students.map(s=>{const t=total(s);return [s.name,s.att+'/'+SESS,s.quiz??'',s.hw??'',s.exam??'',t,letter(t)]})];
+    const rows=[['Оюутан','Оюутны код','Ирц','Тест','Даалгавар','Шалгалт','Нийт','Үнэлгээ'],...S.students.map(s=>{const t=total(s);return [s.name,s.code||'',s.att+'/'+SESS,s.quiz??'',s.hw??'',s.exam??'',t,letter(t)]})];
     const csv=rows.map(r=>r.join(',')).join('\n');
     navigator.clipboard.writeText(csv).then(()=>$('csv-m').innerHTML='<span class="ok">Хуулагдлаа. Excel эсвэл сургуулийн системд буулгана.</span>',()=>$('csv-m').innerHTML='<span class="bad">Хуулж чадсангүй.</span>');
   }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='pp-q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const el=$('pp-q');el.focus();el.setSelectionRange(pos,pos)}
 });
 document.addEventListener('change',e=>{
   const t=e.target, n=t.value===''?null:Math.max(0,Math.min(100,+t.value));
@@ -421,7 +505,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.w){S.w[t.dataset.w]=n??0;render()}
 });
 
-function start(d){ S=d&&d.students?d:clone(S0); for(const k of ['posts','materials','meet','poll'])if(!(k in S))S[k]=clone(S0[k]); render(); timer=setInterval(tick,1000); }
+function start(d){ S=d&&d.students?d:clone(S0); for(const k of ['posts','materials','meet','poll','courses','view','q','rm'])if(!(k in S))S[k]=clone(S0[k]); S.students.forEach(x=>{const o=S0.students.find(y=>y.name===x.name);if(o&&!x.code){x.code=o.code;x.phone=o.phone;x.email=o.email;x.joined=o.joined}}); render(); timer=setInterval(tick,1000); }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
